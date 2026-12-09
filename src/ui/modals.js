@@ -11,15 +11,22 @@ import {
 import { subjectIconKeys, subjectIconLabel, subjectIconSvg, uiIconSvg } from '../utils/icons.js';
 import { esc } from './sidebar.js';
 
-export function showModal({ title, bodyHtml, footHtml, wide = false, onMount }) {
+let currentModalClosable = true;
+
+export function isModalClosable() {
+  return currentModalClosable;
+}
+
+export function showModal({ title, bodyHtml, footHtml, wide = false, closable = true, closeOnBackdrop = true, onMount }) {
   closeModal();
+  currentModalClosable = closable;
   const root = document.getElementById('modal-root');
   root.innerHTML = `
     <div class="modal-backdrop" id="modal-backdrop">
       <div class="modal-panel${wide ? ' wide' : ''}" role="dialog" aria-modal="true">
         <div class="modal-head">
           <h2>${esc(title)}</h2>
-          <button class="mini-btn" id="modal-close-x" title="Cerrar (Esc)">${uiIconSvg('close')}</button>
+          ${closable ? `<button class="mini-btn" id="modal-close-x" title="Cerrar (Esc)">${uiIconSvg('close')}</button>` : ''}
         </div>
         ${bodyHtml}
         ${footHtml || ''}
@@ -28,15 +35,27 @@ export function showModal({ title, bodyHtml, footHtml, wide = false, onMount }) 
   `;
 
   const backdrop = document.getElementById('modal-backdrop');
-  backdrop.addEventListener('click', e => {
-    if (e.target === backdrop) closeModal();
+  let pointerStartedOnBackdrop = false;
+  backdrop.addEventListener('mousedown', e => {
+    pointerStartedOnBackdrop = e.target === backdrop;
   });
-  document.getElementById('modal-close-x').addEventListener('click', closeModal);
+  backdrop.addEventListener('click', e => {
+    if (closable && closeOnBackdrop && pointerStartedOnBackdrop && e.target === backdrop) {
+      closeModal();
+    }
+    pointerStartedOnBackdrop = false;
+  });
+
+  const closeX = document.getElementById('modal-close-x');
+  if (closeX) {
+    closeX.addEventListener('click', closeModal);
+  }
 
   if (onMount) onMount(root.querySelector('.modal-panel'));
 }
 
 export function closeModal() {
+  currentModalClosable = true;
   const root = document.getElementById('modal-root');
   if (root) root.innerHTML = '';
 }

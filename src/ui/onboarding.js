@@ -12,7 +12,7 @@ const PRESETS = [
   { nombre: 'Google Classroom', url: 'https://classroom.google.com' }
 ];
 
-export function openOnboardingTour(context, callbacks) {
+export function openOnboardingTour(context, callbacks, { isFirstRun = false } = {}) {
   let step = 1;
   let plataformaUrl = context.data.plataformaUrl || '';
   let plataformaNombre = context.data.plataformaNombre || 'Moodle / Campus Virtual';
@@ -65,7 +65,7 @@ export function openOnboardingTour(context, callbacks) {
           </div>
         </div>
         <div class="modal-foot">
-          <button type="button" class="btn" id="tour-skip">Explorar ejemplo primero</button>
+          <button type="button" class="btn" id="tour-skip">Saltar</button>
           <div class="modal-foot-right">
             <button type="button" class="btn green" id="tour-next">Empezar recorrido</button>
           </div>
@@ -238,6 +238,8 @@ export function openOnboardingTour(context, callbacks) {
     showModal({
       title: `Recorrido inicial · Paso ${step} de 4`,
       wide: true,
+      closable: !isFirstRun,
+      closeOnBackdrop: false,
       bodyHtml,
       footHtml,
       onMount: panel => {

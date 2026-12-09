@@ -16,11 +16,13 @@
   "devDependencies": {
     "electron": "^35.1.2",
     "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.2",
     "vite": "^6.2.0"
   },
   "build": {
     "appId": "com.eijikyun.aulahub",
     "productName": "AulaHub",
+    "afterPack": "scripts/afterPack.cjs",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -30,6 +32,16 @@
       "electron/**/*",
       "build/icon.png",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
     ],
     "win": {
       "target": [

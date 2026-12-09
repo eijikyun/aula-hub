@@ -12,6 +12,7 @@ import { renderSummary } from './ui/summary.js';
 import { renderBoard } from './ui/board.js';
 import {
   closeModal,
+  isModalClosable,
   openCourseModal,
   openGuideModal,
   openJsonModal,
@@ -124,7 +125,7 @@ function openExternalUrl(url) {
 function openPlatformDirect() {
   const url = (state.data.plataformaUrl || '').trim();
   if (!url || !/^https?:\/\//i.test(url)) {
-    openTour();
+    openTour(false);
     return;
   }
   if (window.aulaDesktop && window.aulaDesktop.isDesktop) {
@@ -134,7 +135,7 @@ function openPlatformDirect() {
   }
 }
 
-function openTour() {
+function openTour(isFirstRun = false) {
   openOnboardingTour(state, {
     onToast: showToast,
     onMarkTourDone: () => localStorage.setItem(STORAGE_TOUR_KEY, '1'),
@@ -182,7 +183,7 @@ function openTour() {
       saveState();
       render();
     }
-  });
+  }, { isFirstRun });
 }
 
 const handlers = {
@@ -335,7 +336,7 @@ const handlers = {
       }
     );
   },
-  onOpenTour: openTour,
+  onOpenTour: () => openTour(false),
   onOpenUrl: openExternalUrl,
   onLoadDemo: () => {
     state.data = structuredClone(DEMO_DATA);
@@ -376,7 +377,7 @@ function renderTopbar() {
     </div>
   `;
 
-  topbar.querySelector('#tb-tour').onclick = openTour;
+  topbar.querySelector('#tb-tour').onclick = () => openTour(false);
   topbar.querySelector('#tb-platform').onclick = openPlatformDirect;
   topbar.querySelector('#tb-json').onclick = () => {
     openJsonModal(
@@ -439,7 +440,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const modalRoot = document.getElementById('modal-root');
     if (modalRoot && modalRoot.innerHTML.trim()) {
-      closeModal();
+      if (isModalClosable()) closeModal();
       return;
     }
     if (state.currentSubjectId || state.currentFilter !== null) {
@@ -468,7 +469,7 @@ async function bootstrap() {
   }
 
   if (!localStorage.getItem(STORAGE_TOUR_KEY)) {
-    openTour();
+    openTour(true);
   }
 }
 

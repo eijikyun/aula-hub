@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeImage, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -6,6 +6,25 @@ let mainWindow = null;
 let platformWindow = null;
 let watcher = null;
 let ignoreWatchUntil = 0;
+
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.eijikyun.aulahub');
+}
+
+function getAppIcon() {
+  const candidates = [
+    path.join(process.resourcesPath || '', 'icon.ico'),
+    path.join(__dirname, '..', 'build', 'icon.ico'),
+    path.join(process.resourcesPath || '', 'icon.png'),
+    path.join(__dirname, '..', 'build', 'icon.png')
+  ];
+  for (const p of candidates) {
+    if (!p || !fs.existsSync(p)) continue;
+    const img = nativeImage.createFromPath(p);
+    if (!img.isEmpty()) return img;
+  }
+  return undefined;
+}
 
 function getDataPath() {
   return path.join(app.getPath('userData'), 'datos.json');
@@ -54,7 +73,6 @@ function startDataWatcher() {
 }
 
 function createMainWindow() {
-  const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
   mainWindow = new BrowserWindow({
     width: 1360,
     height: 860,
@@ -63,7 +81,7 @@ function createMainWindow() {
     backgroundColor: '#242424',
     autoHideMenuBar: true,
     title: 'AulaHub',
-    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    icon: getAppIcon(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -118,7 +136,6 @@ function openPlatformWindow(targetUrl) {
     return { ok: true };
   }
 
-  const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
   platformWindow = new BrowserWindow({
     width: 1200,
     height: 820,
@@ -127,7 +144,7 @@ function openPlatformWindow(targetUrl) {
     backgroundColor: '#1e1e1e',
     autoHideMenuBar: true,
     title: 'Plataforma estudiantil - AulaHub',
-    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    icon: getAppIcon(),
     webPreferences: {
       partition: 'persist:student-platform',
       contextIsolation: true,
