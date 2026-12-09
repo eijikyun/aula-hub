@@ -106,20 +106,13 @@ a {
   min-width: 0;
 }
 
-.app-badge {
+.app-badge-img {
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: var(--hero);
-  display: grid;
-  place-items: center;
-  color: #ffffff;
+  object-fit: cover;
+  display: block;
   flex: none;
-}
-
-.app-badge svg {
-  width: 17px;
-  height: 17px;
 }
 
 .topbar-title {

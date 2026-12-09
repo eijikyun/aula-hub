@@ -354,7 +354,7 @@ function renderTopbar() {
 
   topbar.innerHTML = `
     <div class="topbar-left">
-      <span class="app-badge">${uiIconSvg('sparkles')}</span>
+      <img class="app-badge-img" src="./app-icon.png" alt="AulaHub">
       <span class="topbar-title">${esc(titleText)}</span>
       ${platTag}
     </div>
