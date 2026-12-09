@@ -102,3 +102,15 @@ Estados de cada tarjeta (`estado`):
 - `2`: Hecha sin subir
 - `3`: Enviada, sin nota
 - `4`: Aprobada
+
+## Firma de codigo y seguridad
+
+- Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+- Consulta la politica completa en [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+- Si descargaste una compilacion previa sin firmar y Windows muestra el aviso de SmartScreen, puedes abrir **Mas informacion** y pulsar **Ejecutar de todas formas**.
+- Para publicar una nueva version firmada desde GitHub Actions una vez configurados los secretos de SignPath:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
