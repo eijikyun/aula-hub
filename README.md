@@ -1,27 +1,56 @@
-# AulaHub
+<p align="center">
+  <img src="assets/banner-readme.png" alt="AulaHub by Eijikyun" width="100%" />
+</p>
 
-Tablero estudiantil en tema oscuro inspirado en Moodle, disponible como aplicacion web y como instalador `.exe` para Windows.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-5cb85c?style=for-the-badge" alt="Licencia MIT" /></a>
+  <a href="https://github.com/eijikyun/aula-hub/releases"><img src="https://img.shields.io/badge/Windows-.exe%20%2B%20Web-3584e4?style=for-the-badge" alt="Windows exe y Web" /></a>
+  <a href="CODE_SIGNING_POLICY.md"><img src="https://img.shields.io/badge/Firma-SignPath%20Foundation-640810?style=for-the-badge" alt="SignPath Foundation" /></a>
+  <a href="https://github.com/eijikyun"><img src="https://img.shields.io/badge/by-Eijikyun-242424?style=for-the-badge&labelColor=1a1516" alt="by Eijikyun" /></a>
+</p>
 
-Organiza tus materias, modulos y tareas en tarjetas limpias y editables, sin material de estudio pesado ni configuraciones complicadas. Incluye un recorrido inicial para que abras tu plataforma estudiantil con tu usuario y contrasena y dejes que tu agente de IA acomode toda la estructura automaticamente.
+<p align="center">
+  <strong>Tu plataforma estudiantil organizada en tarjetas limpias y editables, con recorrido para que tu agente IA extraiga lo importante.</strong><br />
+  Funciona en navegador web y como aplicacion instalable <code>.exe</code> para Windows.
+</p>
+
+<p align="center">
+  <a href="#instalar-en-windows-exe">Instalar .exe</a> ·
+  <a href="#como-funciona-en-3-pasos">Como funciona</a> ·
+  <a href="#que-incluye">Que incluye</a> ·
+  <a href="#ejecutar-en-modo-web-o-compilar">Ejecutar en web</a> ·
+  <a href="#firma-de-codigo-y-seguridad">Firma de codigo</a>
+</p>
+
+---
+
+**AulaHub** convierte la vista pesada de cualquier campus virtual (Moodle, Zajuna, Canvas, Blackboard, Q10 o Classroom) en un tablero oscuro tipo Moodle rapido, visual y personalizable. En vez de navegar menu por menu buscando fechas de cierre, notas o entregas pendientes, abres tu plataforma con tu usuario y contrasena directamente alli, le entregas el prompt incluido a tu agente de IA y ves todo ordenado por materias, modulos y tarjetas.
 
 ## Que incluye
 
-- **Vista tipo Moodle en tema oscuro**: barra lateral colapsable de materias, modulos plegables con tarjetas de materias y anillo de progreso, columna de resumen con contadores por estado y lista de lo proximo por hacer.
-- **Todas las tarjetas son editables**: edita el curso principal, materias (nombre, codigo, color, icono o portada), modulos y cada tarea individual (estado, calificacion, fechas, docente, nota personal, retroalimentacion y enlace directo).
-- **Recorrido de introduccion para conectar tu plataforma**:
-  1. Abre tu campus virtual (Moodle, Zajuna, Canvas, Blackboard, Q10, Classroom o cualquier URL) e inicia sesion directamente alli.
-  2. Copia el prompt listo para tu agente IA (Claude Code, Antigravity, Cursor, Codex, ChatGPT o Gemini). En la version `.exe` tambien puedes capturar el texto visible de la pagina abierta.
-  3. Pega el JSON generado o deja que tu agente local lo escriba directo en `datos.json` para que el tablero se actualice al instante.
-- **Sin material de estudio**: enfocado unicamente en el seguimiento visual de materias, modulos, fechas y entregas.
-- **Privacidad**: tu usuario y contrasena se introducen solo en tu plataforma oficial y nunca se guardan en AulaHub.
+- **Vista tipo Moodle en tema oscuro**: barra lateral colapsable de materias (`Ctrl+B`), modulos plegables con tarjetas de materias y anillo de progreso, columna de resumen por estados y lista de lo proximo por hacer.
+- **Todas las tarjetas son 100% editables**: edita el encabezado del curso, crea o modifica materias (nombre, codigo, color, icono o imagen), ajusta modulos y edita cada tarjeta de tarea (estado, nota, fechas, docente, nota personal, retroalimentacion y enlace directo).
+- **Recorrido de introduccion con agente IA**:
+  1. Introduce la URL de tu plataforma y abre el acceso directo para iniciar sesion.
+  2. En la app de escritorio `.exe`, captura de forma segura el texto visible de la pagina abierta (sin leer campos de contrasena).
+  3. Copia el prompt dinamico para tu agente IA (Claude Code, Antigravity, Cursor, Codex, ChatGPT o Gemini).
+  4. Pega el JSON o deja que tu agente local actualice `%APPDATA%\aulahub\datos.json` para recargar las tarjetas al instante.
+- **Sin material de estudio**: enfocado exclusivamente en el seguimiento visual de materias, modulos, fechas y entregas.
+- **Privacidad total**: tu usuario y contrasena se ingresan solo en tu plataforma oficial y nunca se guardan ni se envian a servidores externos.
+
+## Como funciona en 3 pasos
+
+1. **Abre tu plataforma**: pulsa **Asistente IA**, escribe la direccion de tu campus e inicia sesion en tu cuenta oficial.
+2. **Copia el prompt**: AulaHub genera las instrucciones con el esquema exacto de tarjetas y, si usas el `.exe`, la ruta directa de `datos.json`.
+3. **Importa y edita**: carga el resultado en el tablero y ajusta cualquier tarjeta, color o fecha cuando quieras.
 
 ## Instalar en Windows (.exe)
 
-1. Descarga `AulaHub-Setup-1.0.0.exe` desde la seccion [Releases](../../releases).
+1. Descarga `AulaHub-Setup-1.0.0.exe` desde la seccion [Releases](https://github.com/eijikyun/aula-hub/releases).
 2. Ejecuta el instalador y sigue el asistente (crea acceso directo en el Escritorio y en el Menu Inicio).
-3. En la aplicacion de escritorio, los datos se guardan en `%APPDATA%\aulahub\datos.json`. Si un agente local modifica ese archivo, AulaHub recarga las tarjetas automaticamente.
+3. En la aplicacion de escritorio, tus datos viven en `%APPDATA%\aulahub\datos.json`. Si un agente local modifica ese archivo, AulaHub actualiza el tablero en vivo.
 
-## Ejecutar en modo web o compilar desde el codigo fuente
+## Ejecutar en modo web o compilar
 
 Requisitos: Node.js 20 o superior.
 
@@ -29,36 +58,23 @@ Requisitos: Node.js 20 o superior.
 npm install
 ```
 
-### Servidor web de desarrollo
+- **Servidor web de desarrollo:** `npm run dev`
+- **Compilar version web estatica (carpeta `dist/`):** `npm run build`
+- **Abrir la app Electron en desarrollo:** `npm run build && npm run electron:dev`
+- **Generar instalador `.exe` para Windows:** `npm run build:exe` (genera `release/AulaHub-Setup-1.0.0.exe`)
 
-```bash
-npm run dev
-```
+<details>
+<summary><strong>Estructura del proyecto y formato de <code>datos.json</code></strong></summary>
 
-### Compilar version web estatica
+### Archivos principales
 
-```bash
-npm run build
-```
+- `src/main.js`, `src/style.css`: shell principal, atajos (`F5`, `Ctrl+B`, `Esc`) y persistencia dual (`localStorage` y archivo local en Electron).
+- `src/ui/sidebar.js`, `src/ui/board.js`, `src/ui/summary.js`: barra de materias, rejilla de tarjetas por modulo y panel de resumen.
+- `src/ui/modals.js`, `src/ui/onboarding.js`: edicion completa de tarjetas y recorrido de 4 pasos para conectar plataforma y agente IA.
+- `src/data/schema.js`, `src/utils/prompt.js`, `src/utils/banner.js`: normalizacion del JSON, generador del prompt y cabeceras SVG.
+- `electron/main.cjs`, `electron/preload.cjs`: ventana principal, observador en vivo de `datos.json` y ventana aislada para abrir la plataforma estudiantil.
 
-La salida lista para desplegar en GitHub Pages o Vercel queda en `dist/`.
-
-### Abrir la app de escritorio en desarrollo
-
-```bash
-npm run build
-npm run electron:dev
-```
-
-### Generar el instalador `.exe` para Windows
-
-```bash
-npm run build:exe
-```
-
-El instalador queda generado en `release/AulaHub-Setup-1.0.0.exe`.
-
-## Estructura del archivo `datos.json`
+### Esquema de `datos.json`
 
 ```json
 {
@@ -103,14 +119,14 @@ Estados de cada tarjeta (`estado`):
 - `3`: Enviada, sin nota
 - `4`: Aprobada
 
+</details>
+
 ## Firma de codigo y seguridad
 
 - Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 - Consulta la politica completa en [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
-- Si descargaste una compilacion previa sin firmar y Windows muestra el aviso de SmartScreen, puedes abrir **Mas informacion** y pulsar **Ejecutar de todas formas**.
-- Para publicar una nueva version firmada desde GitHub Actions una vez configurados los secretos de SignPath:
+- Si descargas una compilacion previa sin firmar y Windows muestra SmartScreen, abre **Mas informacion** y pulsa **Ejecutar de todas formas**.
 
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
+## Autor y licencia
+
+Creado por **Eijikyun** ([github.com/eijikyun](https://github.com/eijikyun)). Distribuido bajo licencia **MIT** en [LICENSE](LICENSE).
