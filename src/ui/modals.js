@@ -87,6 +87,10 @@ export function openCourseModal(data, onSave) {
             </div>
           </div>
           <div class="field">
+            <label>Carpeta raiz de recursos locales (opcional)</label>
+            <input class="input" name="carpetaRaiz" value="${esc(data.carpetaRaiz || '')}" placeholder="Ej. C:\\Users\\TuUsuario\\Documents\\MiPrograma">
+          </div>
+          <div class="field">
             <label>Color del encabezado</label>
             <div class="swatches" id="course-swatches">
               ${PALETA_MATERIAS.map(c => `<button type="button" class="swatch${c.toLowerCase() === color.toLowerCase() ? ' selected' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}
@@ -128,6 +132,7 @@ export function openCourseModal(data, onSave) {
           subtitulo: String(fd.get('subtitulo') || '').trim(),
           plataformaNombre: String(fd.get('plataformaNombre') || '').trim(),
           plataformaUrl: String(fd.get('plataformaUrl') || '').trim(),
+          carpetaRaiz: String(fd.get('carpetaRaiz') || '').trim(),
           colorAcento: color
         });
         closeModal();
@@ -237,9 +242,13 @@ export function openSubjectModal(data, subjectId, onSave, onDelete) {
 
 export function openGuideModal(data, guideId, onSave, onDelete) {
   const existing = guideId ? data.guias.find(g => g.id === guideId) : null;
+  const recursos = existing && Array.isArray(existing.recursos)
+    ? existing.recursos.map(r => ({ ...r }))
+    : [];
 
   showModal({
     title: existing ? 'Editar modulo o guia' : 'Nuevo modulo o guia',
+    wide: true,
     bodyHtml: `
       <form id="guide-form">
         <div class="modal-body">
@@ -253,13 +262,33 @@ export function openGuideModal(data, guideId, onSave, onDelete) {
               <input class="input" type="number" name="orden" value="${existing ? existing.orden : data.guias.length}">
             </div>
           </div>
-          <div class="field">
-            <label>Nombre visible</label>
-            <input class="input" name="nombre" value="${esc(existing ? existing.nombre : '')}" required placeholder="Ej. Modulo 1 · Fundamentos">
+          <div class="field-row">
+            <div class="field">
+              <label>Nombre visible</label>
+              <input class="input" name="nombre" value="${esc(existing ? existing.nombre : '')}" required placeholder="Ej. Modulo 1 · Fundamentos">
+            </div>
+            <div class="field">
+              <label>Fecha de cierre general (opcional)</label>
+              <input class="input" type="date" name="cierre" value="${esc(existing ? existing.cierre : '')}">
+            </div>
           </div>
           <div class="field">
-            <label>Fecha de cierre general (opcional)</label>
-            <input class="input" type="date" name="cierre" value="${esc(existing ? existing.cierre : '')}">
+            <label>Carpeta local del modulo (opcional)</label>
+            <input class="input" name="carpeta" value="${esc(existing ? (existing.carpeta || '') : '')}" placeholder="Ej. C:\\Users\\TuUsuario\\Documents\\Programa\\MOD1">
+          </div>
+          <div class="field">
+            <label>Guias y material de estudio enlazados (solo para consulta)</label>
+            <div class="res-editor-list" id="guide-res-list"></div>
+            <div class="res-add-grid">
+              <input class="input" id="new-res-titulo" placeholder="Titulo (ej. Guia de aprendizaje 1)">
+              <select class="select" id="new-res-tipo">
+                <option value="guia">Guia</option>
+                <option value="material">Material</option>
+                <option value="carpeta">Carpeta</option>
+              </select>
+              <input class="input" id="new-res-ruta" placeholder="Ruta local o URL https://">
+              <button type="button" class="btn sm" id="btn-add-res">${uiIconSvg('plus')} Agregar</button>
+            </div>
           </div>
         </div>
         <div class="modal-foot">
@@ -273,7 +302,53 @@ export function openGuideModal(data, guideId, onSave, onDelete) {
     `,
     onMount: panel => {
       const form = panel.querySelector('#guide-form');
+      const listEl = panel.querySelector('#guide-res-list');
       panel.querySelector('#cancel-guide').onclick = closeModal;
+
+      function paintResources() {
+        if (!recursos.length) {
+          listEl.innerHTML = '<span style="font-size:12px;color:var(--text-sec);">Sin guias ni material enlazado en este modulo.</span>';
+          return;
+        }
+        listEl.innerHTML = recursos.map((r, idx) => `
+          <div class="res-editor-item">
+            <span class="res-tag">${esc(r.tipo || 'material')}</span>
+            <div class="res-editor-meta">
+              <b>${esc(r.titulo)}</b>
+              <span>${esc(r.ruta || r.url || '')}</span>
+            </div>
+            <button type="button" class="mini-btn danger" data-del-res="${idx}" title="Quitar recurso">${uiIconSvg('close')}</button>
+          </div>
+        `).join('');
+        listEl.querySelectorAll('[data-del-res]').forEach(btn => {
+          btn.onclick = () => {
+            recursos.splice(Number(btn.dataset.delRes), 1);
+            paintResources();
+          };
+        });
+      }
+
+      paintResources();
+
+      panel.querySelector('#btn-add-res').onclick = () => {
+        const titEl = panel.querySelector('#new-res-titulo');
+        const tipEl = panel.querySelector('#new-res-tipo');
+        const rutEl = panel.querySelector('#new-res-ruta');
+        const titulo = titEl.value.trim();
+        const target = rutEl.value.trim();
+        if (!titulo || !target) return;
+        const isUrl = /^https?:\/\//i.test(target);
+        recursos.push({
+          id: uid('rec'),
+          titulo,
+          tipo: tipEl.value,
+          ruta: isUrl ? '' : target,
+          url: isUrl ? target : ''
+        });
+        titEl.value = '';
+        rutEl.value = '';
+        paintResources();
+      };
 
       const delBtn = panel.querySelector('#del-guide');
       if (delBtn && existing) {
@@ -292,7 +367,9 @@ export function openGuideModal(data, guideId, onSave, onDelete) {
           id: existing ? existing.id : (String(fd.get('id') || '').trim() || uid('MOD')),
           nombre: String(fd.get('nombre') || '').trim(),
           orden: Number(fd.get('orden') || 0),
-          cierre: String(fd.get('cierre') || '').trim()
+          cierre: String(fd.get('cierre') || '').trim(),
+          carpeta: String(fd.get('carpeta') || '').trim(),
+          recursos
         });
         closeModal();
       };

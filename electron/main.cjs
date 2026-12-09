@@ -216,6 +216,17 @@ ipcMain.handle('desktop:open-data-folder', () => {
   return { ok: true };
 });
 
+ipcMain.handle('desktop:open-path', async (_event, targetPath) => {
+  const clean = String(targetPath || '').trim();
+  if (!clean) return { ok: false, error: 'Ruta vacia.' };
+  if (!fs.existsSync(clean)) {
+    return { ok: false, error: `No encontre la ruta: ${clean}` };
+  }
+  const errMsg = await shell.openPath(clean);
+  if (errMsg) return { ok: false, error: errMsg };
+  return { ok: true };
+});
+
 ipcMain.handle('desktop:open-platform', (_event, url) => openPlatformWindow(url));
 
 ipcMain.handle('desktop:focus-platform', () => {

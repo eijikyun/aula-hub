@@ -142,6 +142,7 @@ export function createEmptyData() {
     subtitulo: 'Organiza tus materias, modulos y entregas',
     plataformaUrl: '',
     plataformaNombre: 'Campus Virtual',
+    carpetaRaiz: '',
     colorAcento: '#39a900',
     actualizado: todayIso(),
     guias: [],
@@ -186,6 +187,7 @@ export function normalizeData(raw) {
     subtitulo: String(raw.subtitulo || '').trim(),
     plataformaUrl: String(raw.plataformaUrl || '').trim(),
     plataformaNombre: String(raw.plataformaNombre || 'Campus Virtual').trim(),
+    carpetaRaiz: String(raw.carpetaRaiz || '').trim(),
     colorAcento: /^#[0-9a-fA-F]{6}$/.test(String(raw.colorAcento || '').trim())
       ? String(raw.colorAcento).trim()
       : '#39a900',
@@ -194,6 +196,24 @@ export function normalizeData(raw) {
     materias: [],
     evidencias: []
   };
+
+  function normalizeResources(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    return rawList
+      .filter(r => r && typeof r === 'object')
+      .map((r, rIdx) => {
+        const tipoRaw = String(r.tipo || 'material').trim().toLowerCase();
+        const tipo = ['guia', 'material', 'carpeta'].includes(tipoRaw) ? tipoRaw : 'material';
+        return {
+          id: String(r.id || `rec-${rIdx + 1}`).trim(),
+          titulo: String(r.titulo || r.nombre || `Recurso ${rIdx + 1}`).trim(),
+          tipo,
+          ruta: String(r.ruta || '').trim(),
+          url: String(r.url || '').trim()
+        };
+      })
+      .filter(r => r.titulo && (r.ruta || r.url));
+  }
 
   const guideMap = new Map();
   if (Array.isArray(raw.guias)) {
@@ -205,7 +225,9 @@ export function normalizeData(raw) {
         id,
         nombre: String(g.nombre || id).trim(),
         orden: typeof g.orden === 'number' ? g.orden : idx,
-        cierre: cleanDate(g.cierre)
+        cierre: cleanDate(g.cierre),
+        carpeta: String(g.carpeta || '').trim(),
+        recursos: normalizeResources(g.recursos)
       };
       guideMap.set(id, item);
       data.guias.push(item);
@@ -261,7 +283,9 @@ export function normalizeData(raw) {
           id: guiaId,
           nombre: String(ev.guiaNombre || guiaId).trim(),
           orden: data.guias.length,
-          cierre: ''
+          cierre: '',
+          carpeta: '',
+          recursos: []
         };
         guideMap.set(guiaId, autoGuide);
         data.guias.push(autoGuide);
@@ -283,6 +307,7 @@ export function normalizeData(raw) {
         fechaLocal: cleanDate(ev.fechaLocal),
         comentario: String(ev.comentario || '').trim(),
         notaLocal: String(ev.notaLocal || '').trim(),
+        carpeta: String(ev.carpeta || '').trim(),
         url: String(ev.url || '').trim()
       });
     });

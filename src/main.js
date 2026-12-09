@@ -137,6 +137,7 @@ function openTour(isFirstRun = false) {
       if (meta.plataformaUrl) state.data.plataformaUrl = meta.plataformaUrl;
       if (meta.plataformaNombre) state.data.plataformaNombre = meta.plataformaNombre;
       if (meta.titulo) state.data.titulo = meta.titulo;
+      if (meta.carpetaRaiz) state.data.carpetaRaiz = meta.carpetaRaiz;
       saveState();
       render();
     },
@@ -329,6 +330,24 @@ const handlers = {
   },
   onOpenTour: () => openTour(false),
   onOpenUrl: openExternalUrl,
+  onOpenResource: async item => {
+    if (item && item.ruta) {
+      if (window.aulaDesktop && window.aulaDesktop.openPath) {
+        const res = await window.aulaDesktop.openPath(item.ruta);
+        if (res && !res.ok) showToast(res.error || 'No se pudo abrir la ruta local.');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(item.ruta).then(() => showToast(`Ruta copiada: ${item.ruta}`));
+      } else {
+        showToast(`Ruta local: ${item.ruta}`);
+      }
+      return;
+    }
+    if (item && item.url) {
+      openExternalUrl(item.url);
+    }
+  },
   onLoadDemo: () => {
     state.data = structuredClone(DEMO_DATA);
     state.currentSubjectId = null;
@@ -343,6 +362,8 @@ function renderTopbar() {
   const topbar = document.getElementById('topbar');
   const titleText = state.data.titulo || 'AulaHub';
   const platTag = state.data.plataformaNombre ? `<span class="topbar-tag">${esc(state.data.plataformaNombre)}</span>` : '';
+
+  const hasRootFolder = Boolean(state.data.carpetaRaiz && window.aulaDesktop && window.aulaDesktop.openPath);
 
   topbar.innerHTML = `
     <div class="topbar-left">
@@ -359,6 +380,7 @@ function renderTopbar() {
         ${uiIconSvg('external')}
         <span>Mi plataforma</span>
       </button>
+      ${hasRootFolder ? `<button class="tb-btn icon-only" id="tb-root-folder" title="Abrir carpeta del programa (${esc(state.data.carpetaRaiz)})">${uiIconSvg('folder')}</button>` : ''}
       <button class="tb-btn icon-only" id="tb-json" title="Importar o exportar JSON">
         ${uiIconSvg('upload')}
       </button>
@@ -370,6 +392,10 @@ function renderTopbar() {
 
   topbar.querySelector('#tb-tour').onclick = () => openTour(false);
   topbar.querySelector('#tb-platform').onclick = openPlatformDirect;
+  const rootFolderBtn = topbar.querySelector('#tb-root-folder');
+  if (rootFolderBtn) {
+    rootFolderBtn.onclick = () => handlers.onOpenResource({ ruta: state.data.carpetaRaiz });
+  }
   topbar.querySelector('#tb-json').onclick = () => {
     openJsonModal(
       state.data,

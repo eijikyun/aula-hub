@@ -167,6 +167,36 @@ function renderTaskCard(ev, state) {
   `;
 }
 
+const RESOURCE_TAG = {
+  guia: 'Guia',
+  material: 'Material',
+  carpeta: 'Carpeta'
+};
+
+function renderGuideResourcesBar(guide) {
+  const items = [];
+  if (guide.carpeta) {
+    items.push({ titulo: 'Carpeta del modulo', tipo: 'carpeta', ruta: guide.carpeta, url: '' });
+  }
+  if (Array.isArray(guide.recursos)) {
+    items.push(...guide.recursos);
+  }
+  if (!items.length) return '';
+
+  const pills = items.map(rec => {
+    const label = RESOURCE_TAG[rec.tipo] || 'Material';
+    const targetTitle = rec.ruta || rec.url || rec.titulo;
+    return `
+      <button type="button" class="res-pill" data-res-ruta="${esc(rec.ruta || '')}" data-res-url="${esc(rec.url || '')}" title="${esc(targetTitle)}">
+        <span class="res-tag">${esc(label)}</span>
+        <span class="res-name">${esc(rec.titulo)}</span>
+      </button>
+    `;
+  }).join('');
+
+  return `<div class="resources-row">${pills}</div>`;
+}
+
 function renderGuidesBlock(data, evs, state, options = {}) {
   const { collapsedSections } = state;
   const guides = getSortedGuides(data).filter(g => evs.some(e => e.guiaId === g.id));
@@ -189,7 +219,8 @@ function renderGuidesBlock(data, evs, state, options = {}) {
     let bodyHtml = '';
     if (!isCollapsed) {
       let lastAct = null;
-      bodyHtml = '<div class="guide-card-body">';
+      const resBar = !options.isFilter ? renderGuideResourcesBar(guide) : '';
+      bodyHtml = `<div class="guide-card-body">${resBar}`;
       for (const ev of list) {
         if (ev.actividad && ev.actividad !== lastAct) {
           bodyHtml += `<div class="activity-label">${esc(ev.actividad)}</div>`;
@@ -382,7 +413,7 @@ export function renderBoard(container, state, handlers) {
             <button class="mini-btn" data-edit-guide="${esc(guide.id)}" title="Editar modulo">${uiIconSvg('edit')}</button>
           </div>
         </div>
-        ${isCollapsed ? '' : `<div class="subjects-grid">${cards}${emptyGuideNote}</div>`}
+        ${isCollapsed ? '' : `${renderGuideResourcesBar(guide)}<div class="subjects-grid">${cards}${emptyGuideNote}</div>`}
       </section>
     `;
   }).join('');
@@ -464,6 +495,16 @@ function bindBoardEvents(container, handlers) {
     if (addTaskMatBtn && !addTaskMatBtn.hasAttribute('data-add-task-guide')) {
       e.stopPropagation();
       handlers.onEditTask(null, { materiaId: addTaskMatBtn.dataset.addTaskMat });
+      return;
+    }
+
+    const resBtn = e.target.closest('[data-res-ruta]');
+    if (resBtn) {
+      e.stopPropagation();
+      handlers.onOpenResource({
+        ruta: resBtn.dataset.resRuta || '',
+        url: resBtn.dataset.resUrl || ''
+      });
       return;
     }
 

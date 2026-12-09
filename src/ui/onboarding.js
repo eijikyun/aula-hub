@@ -19,6 +19,8 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
   let programa = context.data.titulo || '';
   let agentOpensBrowser = true;
   let offerSkills = true;
+  let downloadResources = false;
+  let carpetaRecursos = context.data.carpetaRaiz || '';
   let pastedJson = '';
 
   const isDesktop = Boolean(window.aulaDesktop && window.aulaDesktop.isDesktop);
@@ -117,6 +119,19 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
               <span>Antes de crear archivos, tu agente te preguntara si deseas guardar skills para actualizar AulaHub en el futuro y recordar tus materias.</span>
             </span>
           </label>
+
+          <label class="check-card">
+            <input type="checkbox" id="tour-download-resources"${downloadResources ? ' checked' : ''}>
+            <span>
+              <b>Descargar guias y material de estudio en carpetas locales</b>
+              <span>El agente crea una carpeta del programa, guarda guias y material separados por modulo y los enlaza en cada seccion de AulaHub para consultarlos (sin cargarlos en el contexto del chat).</span>
+            </span>
+          </label>
+
+          <div class="field${downloadResources ? '' : ' hidden'}" id="tour-resources-dir-wrap">
+            <label>Carpeta base en tu equipo (opcional)</label>
+            <input class="input" id="tour-resources-dir" value="${esc(carpetaRecursos)}" placeholder="Ej. C:\\Users\\TuUsuario\\Documents\\MiPrograma">
+          </div>
         </div>
         <div class="modal-foot">
           <button type="button" class="btn" id="tour-prev">Atras</button>
@@ -132,7 +147,9 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         programa,
         dataPath,
         agentOpensBrowser,
-        offerSkills
+        offerSkills,
+        downloadResources,
+        carpetaRecursos
       });
 
       bodyHtml = `
@@ -272,6 +289,15 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
           };
         });
 
+        const dlResCheck = panel.querySelector('#tour-download-resources');
+        const dlResWrap = panel.querySelector('#tour-resources-dir-wrap');
+        if (dlResCheck && dlResWrap) {
+          dlResCheck.onchange = () => {
+            downloadResources = dlResCheck.checked;
+            dlResWrap.classList.toggle('hidden', !downloadResources);
+          };
+        }
+
         const copyPathBtn = panel.querySelector('#tour-copy-path');
         if (copyPathBtn) {
           copyPathBtn.onclick = () => copyText(dataPath, 'Ruta copiada al portapapeles', callbacks.onToast);
@@ -380,8 +406,8 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
   }
 
   function persistMeta() {
-    if (plataformaUrl || plataformaNombre || programa) {
-      callbacks.onSavePlatformMeta({ plataformaUrl, plataformaNombre, titulo: programa });
+    if (plataformaUrl || plataformaNombre || programa || carpetaRecursos) {
+      callbacks.onSavePlatformMeta({ plataformaUrl, plataformaNombre, titulo: programa, carpetaRaiz: carpetaRecursos });
     }
   }
 
@@ -391,12 +417,16 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
     const p = panel.querySelector('#tour-prog');
     const b = panel.querySelector('#tour-agent-browser');
     const s = panel.querySelector('#tour-offer-skills');
+    const d = panel.querySelector('#tour-download-resources');
+    const r = panel.querySelector('#tour-resources-dir');
     const j = panel.querySelector('#tour-json-input');
     if (u) plataformaUrl = u.value.trim();
     if (n) plataformaNombre = n.value.trim();
     if (p) programa = p.value.trim();
     if (b) agentOpensBrowser = b.checked;
     if (s) offerSkills = s.checked;
+    if (d) downloadResources = d.checked;
+    if (r) carpetaRecursos = r.value.trim();
     if (j) pastedJson = j.value;
   }
 

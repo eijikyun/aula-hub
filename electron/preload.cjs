@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('aulaDesktop', {
   saveData: (data) => ipcRenderer.invoke('desktop:save-data', data),
   openExternal: (url) => ipcRenderer.invoke('desktop:open-external', url),
   openDataFolder: () => ipcRenderer.invoke('desktop:open-data-folder'),
+  openPath: (targetPath) => ipcRenderer.invoke('desktop:open-path', targetPath),
   openPlatform: (url) => ipcRenderer.invoke('desktop:open-platform', url),
   focusPlatform: () => ipcRenderer.invoke('desktop:focus-platform'),
   closePlatform: () => ipcRenderer.invoke('desktop:close-platform'),

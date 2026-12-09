@@ -31,12 +31,29 @@
 - **Vista tipo Moodle en tema oscuro**: barra lateral colapsable de materias (`Ctrl+B`), modulos plegables con tarjetas de materias y anillo de progreso, columna de resumen por estados y lista de lo proximo por hacer.
 - **Todas las tarjetas son 100% editables**: edita el encabezado del curso, crea o modifica materias (nombre, codigo, color, icono o imagen), ajusta modulos y edita cada tarjeta de tarea (estado, nota, fechas, docente, nota personal, retroalimentacion y enlace directo).
 - **Recorrido de introduccion con agente IA**:
-  1. Indica la URL de tu plataforma y elige si quieres que el agente abra su propio navegador y te proponga crear skills reutilizables.
+  1. Indica la URL de tu plataforma y elige tus opciones: navegador del agente, skills opcionales y descarga local de guias y material de estudio.
   2. Copia el prompt generado para tu agente IA (Antigravity, Claude Code, Cursor, Codex o Gemini).
   3. El agente abre tu plataforma en su navegador, te pide iniciar sesion ahi con tu usuario y contrasena y te pregunta si deseas guardar skills utiles (`aulahub-sync` y `contexto-academico`).
   4. Al terminar, actualiza `%APPDATA%\aulahub\datos.json` al instante (en `.exe`) o te entrega el JSON para pegarlo en AulaHub.
-- **Sin material de estudio**: enfocado exclusivamente en el seguimiento visual de materias, modulos, fechas y entregas.
+- **Guias y material opcionales por modulo**: si activas la casilla en el asistente (o los agregas al editar un modulo), AulaHub muestra accesos rapidos a la carpeta del modulo, sus guias y su material de estudio para abrirlos localmente cuando los necesites, sin cargar archivos pesados en el contexto del chat.
 - **Privacidad total**: tu usuario y contrasena se ingresan solo en la ventana del navegador al momento de iniciar sesion y nunca se guardan en archivos ni en skills.
+
+## Capturas de pantalla
+
+<p align="center">
+  <img src="assets/screenshot-hub.png" alt="Vista principal de AulaHub con modulos, tarjetas de materias y resumen" width="100%" />
+</p>
+
+<details>
+<summary><strong>Ver mas capturas (vista de materia y asistente IA)</strong></summary>
+<br />
+<p align="center">
+  <img src="assets/screenshot-materia.png" alt="Detalle de materia con recursos del modulo y tarjeta de tarea editable" width="100%" />
+</p>
+<p align="center">
+  <img src="assets/screenshot-asistente.png" alt="Recorrido inicial del asistente IA con opciones configurables" width="100%" />
+</p>
+</details>
 
 ## Como funciona en 3 pasos
 
@@ -83,9 +100,17 @@ npm install
   "subtitulo": "Institucion · Semestre",
   "plataformaUrl": "https://tu-plataforma.edu",
   "plataformaNombre": "Moodle Campus",
+  "carpetaRaiz": "",
   "colorAcento": "#39a900",
   "guias": [
-    { "id": "MOD1", "nombre": "Modulo 1 · Fundamentos", "orden": 0, "cierre": "2026-12-18" }
+    {
+      "id": "MOD1",
+      "nombre": "Modulo 1 · Fundamentos",
+      "orden": 0,
+      "cierre": "2026-12-18",
+      "carpeta": "",
+      "recursos": []
+    }
   ],
   "materias": [
     { "id": "mat-1", "nombre": "Desarrollo Web", "codigo": "COD-101", "color": "#2f7de1", "icono": "code", "imagen": "" }
