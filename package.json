@@ -1,0 +1,52 @@
+{
+  "name": "aulahub",
+  "productName": "AulaHub",
+  "version": "1.0.0",
+  "description": "Tablero estudiantil tipo Moodle en tema oscuro con tarjetas editables, recorrido guiado para agentes IA e instalador para Windows.",
+  "main": "electron/main.cjs",
+  "author": "Emanuel Arboleda (eijikyun)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:dev": "electron .",
+    "build:exe": "vite build && electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^35.1.2",
+    "electron-builder": "^25.1.8",
+    "vite": "^6.2.0"
+  },
+  "build": {
+    "appId": "com.eijikyun.aulahub",
+    "productName": "AulaHub",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AulaHub",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "AulaHub-Setup-${version}.exe"
+    }
+  }
+}
