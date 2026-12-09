@@ -33,9 +33,7 @@ const state = {
   collapsedSections: new Map(),
   expandedTasks: new Set(),
   highlightedTaskId: null,
-  desktopInfo: null,
-  platformState: { open: false, url: '', title: '' },
-  lastSnapshot: null
+  desktopInfo: null
 };
 
 let toastTimer = null;
@@ -128,11 +126,7 @@ function openPlatformDirect() {
     openTour(false);
     return;
   }
-  if (window.aulaDesktop && window.aulaDesktop.isDesktop) {
-    window.aulaDesktop.openPlatform(url);
-  } else {
-    window.open(url, '_blank', 'noopener');
-  }
+  openExternalUrl(url);
 }
 
 function openTour(isFirstRun = false) {
@@ -145,9 +139,6 @@ function openTour(isFirstRun = false) {
       if (meta.titulo) state.data.titulo = meta.titulo;
       saveState();
       render();
-    },
-    onSaveSnapshot: snap => {
-      state.lastSnapshot = snap;
     },
     onDownloadTemplate: () => {
       const tpl = createEmptyData();
@@ -462,9 +453,6 @@ async function bootstrap() {
         render();
         showToast('Tablero actualizado desde datos.json');
       }
-    });
-    window.aulaDesktop.onPlatformState(pState => {
-      state.platformState = pState || { open: false, url: '', title: '' };
     });
   }
 

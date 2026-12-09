@@ -17,8 +17,8 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
   let plataformaUrl = context.data.plataformaUrl || '';
   let plataformaNombre = context.data.plataformaNombre || 'Moodle / Campus Virtual';
   let programa = context.data.titulo || '';
-  let snapshot = context.lastSnapshot || null;
-  let includeSnapshot = Boolean(snapshot && snapshot.text);
+  let agentOpensBrowser = true;
+  let offerSkills = true;
   let pastedJson = '';
 
   const isDesktop = Boolean(window.aulaDesktop && window.aulaDesktop.isDesktop);
@@ -30,7 +30,7 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
       .join('');
 
     let bodyHtml = '';
-    let footHtml = '';
+    const footHtml = '';
 
     if (step === 1) {
       bodyHtml = `
@@ -38,7 +38,7 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         <div class="modal-body">
           <div class="tour-hero-quote">¿Tienes una plataforma estudiantil? Deja que tu agente saque todo lo importante.</div>
           <p class="tour-lead">
-            En lugar de entrar pagina por pagina buscando fechas y notas, abres tu campus, inicias sesion con tu usuario y contrasena directamente alli, y tu agente IA acomoda tus materias, modulos y tareas en tarjetas editables como las tuyas.
+            Tu agente IA abre el navegador en tu campus, te pide iniciar sesion con tu usuario y contrasena ahi mismo para mantener acceso directo, organiza todas tus materias y tareas en tarjetas editables, y te pregunta si deseas crear skills para futuras conversaciones.
           </p>
 
           <div class="tour-preview-box">
@@ -61,7 +61,7 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
           </div>
 
           <div class="info-box">
-            Todo queda guardado localmente en tu equipo. Sin material de estudio pesado y sin almacenar contrasenas en ningun archivo.
+            Todo se guarda localmente en tu equipo. No se incluye material de estudio pesado y nunca se almacenan contrasenas.
           </div>
         </div>
         <div class="modal-foot">
@@ -72,14 +72,13 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         </div>
       `;
     } else if (step === 2) {
-      const pState = context.platformState || { open: false, url: '', title: '' };
       bodyHtml = `
         <div class="tour-steps">${stepPills}</div>
         <div class="modal-body">
           <div>
-            <h3 style="font-size:16px;margin-bottom:4px;">1. Abre tu plataforma e inicia sesion</h3>
+            <h3 style="font-size:16px;margin-bottom:4px;">1. Configura tu plataforma y opciones del agente</h3>
             <p style="font-size:13px;color:var(--text-sec);">
-              Escribe la direccion de tu campus o elige una de referencia. Tu usuario y contrasena se ingresan unicamente en tu plataforma oficial.
+              Indica la URL de tu campus para que el agente la abra en su navegador y mantenga la sesion activa mientras extrae tus materias y tareas.
             </p>
           </div>
 
@@ -100,31 +99,24 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
 
           <div class="field">
             <label>Nombre de tu carrera o curso (opcional)</label>
-            <input class="input" id="tour-prog" value="${esc(programa)}" placeholder="Ej. Analisis y Desarrollo de Software">
+            <input class="input" id="tour-prog" value="${esc(programa)}" placeholder="Ej. Ingenieria de Software">
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <button type="button" class="btn green" id="tour-open-platform">
-              ${uiIconSvg('external')} Abrir mi plataforma
-            </button>
-            ${isDesktop && pState.open ? `
-              <button type="button" class="btn accent" id="tour-capture">
-                ${uiIconSvg('sparkles')} Capturar vista actual para el agente
-              </button>
-              <button type="button" class="btn" id="tour-focus-platform">Traer ventana al frente</button>
-            ` : ''}
-          </div>
+          <label class="check-card">
+            <input type="checkbox" id="tour-agent-browser"${agentOpensBrowser ? ' checked' : ''}>
+            <span>
+              <b>Pedir al agente que abra el navegador e invite a iniciar sesion con el</b>
+              <span>Asi la sesion queda activa dentro del navegador del agente y puede leer tus materias, notas y fechas directamente sin que expire aparte.</span>
+            </span>
+          </label>
 
-          ${isDesktop ? `
-            <div class="platform-live-bar">
-              <span>${pState.open ? `Ventana abierta en: ${esc(pState.title || pState.url)}` : 'Al pulsar "Abrir mi plataforma" se abrira una ventana segura dentro de AulaHub para que inicies sesion.'}</span>
-              ${snapshot ? `<span style="color:#8be278;font-weight:600;">Vista capturada (${snapshot.links.length} enlaces)</span>` : ''}
-            </div>
-          ` : `
-            <div class="info-box">
-              En modo web, tu plataforma se abre en otra pestana del navegador. Cuando inicies sesion, pasa al siguiente paso para copiar el prompt de tu agente.
-            </div>
-          `}
+          <label class="check-card">
+            <input type="checkbox" id="tour-offer-skills"${offerSkills ? ' checked' : ''}>
+            <span>
+              <b>Pedir al agente que me pregunte si quiero crear skills utiles</b>
+              <span>Antes de crear archivos, tu agente te preguntara si deseas guardar skills para actualizar AulaHub en el futuro y recordar tus materias.</span>
+            </span>
+          </label>
         </div>
         <div class="modal-foot">
           <button type="button" class="btn" id="tour-prev">Atras</button>
@@ -139,26 +131,19 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         plataformaNombre,
         programa,
         dataPath,
-        snapshot,
-        includeSnapshot
+        agentOpensBrowser,
+        offerSkills
       });
 
       bodyHtml = `
         <div class="tour-steps">${stepPills}</div>
         <div class="modal-body">
           <div>
-            <h3 style="font-size:16px;margin-bottom:4px;">2. Dale este prompt a tu agente IA</h3>
+            <h3 style="font-size:16px;margin-bottom:4px;">2. Copia el prompt para tu agente IA</h3>
             <p style="font-size:13px;color:var(--text-sec);">
-              Copialo y pegalo en Claude Code, Antigravity, Cursor, Codex, ChatGPT o Gemini. El agente organizara todas tus materias, modulos y tareas en tarjetas sin material de estudio extra.
+              Pegalo en tu agente (Antigravity, Claude Code, Cursor, Codex, etc.). El abrira su navegador, te pedira iniciar sesion ahi y te preguntara si deseas crear las skills antes de armar tus tarjetas.
             </p>
           </div>
-
-          ${snapshot && snapshot.text ? `
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
-              <input type="checkbox" id="tour-include-snap"${includeSnapshot ? ' checked' : ''}>
-              Incluir en el prompt el contenido capturado de tu plataforma (${esc(snapshot.title || snapshot.url)})
-            </label>
-          ` : ''}
 
           ${dataPath ? `
             <div class="path-line">
@@ -178,7 +163,7 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         <div class="modal-foot">
           <button type="button" class="btn" id="tour-prev">Atras</button>
           <div class="modal-foot-right">
-            <button type="button" class="btn green" id="tour-next">Siguiente: Importar tarjetas</button>
+            <button type="button" class="btn green" id="tour-next">Siguiente: Cargar tarjetas</button>
           </div>
         </div>
       `;
@@ -202,10 +187,10 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         <div class="tour-steps">${stepPills}</div>
         <div class="modal-body">
           <div>
-            <h3 style="font-size:16px;margin-bottom:4px;">3. Carga el resultado en tu tablero</h3>
+            <h3 style="font-size:16px;margin-bottom:4px;">3. Sincronizacion automatica o carga manual</h3>
             <p style="font-size:13px;color:var(--text-sec);">
               ${isDesktop
-                ? 'Si tu agente guardo los datos directamente en datos.json, el tablero se actualiza solo. Tambien puedes pegar aqui el JSON o cargar un archivo.'
+                ? 'Cuando tu agente guarde los datos en datos.json, AulaHub recarga las tarjetas solo al instante. Si prefieres, tambien puedes pegar el JSON aqui o subir un archivo.'
                 : 'Pega aqui el bloque JSON que te devolvio tu agente o selecciona el archivo .json descargado.'}
             </p>
           </div>
@@ -246,6 +231,7 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         panel.querySelectorAll('[data-goto-step]').forEach(el => {
           el.onclick = () => {
             syncFields(panel);
+            if (step === 2) persistMeta();
             step = Number(el.dataset.gotoStep);
             render();
           };
@@ -264,6 +250,7 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
         if (nextBtn) {
           nextBtn.onclick = () => {
             syncFields(panel);
+            if (step === 2) persistMeta();
             step = Math.min(4, step + 1);
             render();
           };
@@ -284,55 +271,6 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
             render();
           };
         });
-
-        const openPlatBtn = panel.querySelector('#tour-open-platform');
-        if (openPlatBtn) {
-          openPlatBtn.onclick = async () => {
-            syncFields(panel);
-            const target = (plataformaUrl || '').trim();
-            if (!/^https?:\/\//i.test(target)) {
-              callbacks.onToast('Escribe primero una URL valida que empiece por https://');
-              return;
-            }
-            callbacks.onSavePlatformMeta({ plataformaUrl: target, plataformaNombre, titulo: programa });
-            if (isDesktop) {
-              const res = await window.aulaDesktop.openPlatform(target);
-              if (res && !res.ok) callbacks.onToast(res.error || 'No se pudo abrir la URL');
-              else render();
-            } else {
-              window.open(target, '_blank', 'noopener');
-            }
-          };
-        }
-
-        const focusBtn = panel.querySelector('#tour-focus-platform');
-        if (focusBtn && isDesktop) {
-          focusBtn.onclick = () => window.aulaDesktop.focusPlatform();
-        }
-
-        const captureBtn = panel.querySelector('#tour-capture');
-        if (captureBtn && isDesktop) {
-          captureBtn.onclick = async () => {
-            const res = await window.aulaDesktop.capturePlatform();
-            if (!res || !res.ok) {
-              callbacks.onToast((res && res.error) || 'No pude capturar la pagina');
-              return;
-            }
-            snapshot = res;
-            includeSnapshot = true;
-            callbacks.onSaveSnapshot(res);
-            callbacks.onToast('Vista capturada para incluir en el prompt');
-            render();
-          };
-        }
-
-        const incSnap = panel.querySelector('#tour-include-snap');
-        if (incSnap) {
-          incSnap.onchange = () => {
-            includeSnapshot = incSnap.checked;
-            render();
-          };
-        }
 
         const copyPathBtn = panel.querySelector('#tour-copy-path');
         if (copyPathBtn) {
@@ -432,7 +370,7 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
               callbacks.onMarkTourDone();
               closeModal();
               callbacks.onToast(`Importadas ${res.stats.materias} materias y ${res.stats.evidencias} tarjetas.`);
-            } catch (err) {
+            } catch {
               callbacks.onToast('El texto no es un JSON valido.');
             }
           };
@@ -441,14 +379,24 @@ export function openOnboardingTour(context, callbacks, { isFirstRun = false } = 
     });
   }
 
+  function persistMeta() {
+    if (plataformaUrl || plataformaNombre || programa) {
+      callbacks.onSavePlatformMeta({ plataformaUrl, plataformaNombre, titulo: programa });
+    }
+  }
+
   function syncFields(panel) {
     const u = panel.querySelector('#tour-url');
     const n = panel.querySelector('#tour-pname');
     const p = panel.querySelector('#tour-prog');
+    const b = panel.querySelector('#tour-agent-browser');
+    const s = panel.querySelector('#tour-offer-skills');
     const j = panel.querySelector('#tour-json-input');
     if (u) plataformaUrl = u.value.trim();
     if (n) plataformaNombre = n.value.trim();
     if (p) programa = p.value.trim();
+    if (b) agentOpensBrowser = b.checked;
+    if (s) offerSkills = s.checked;
     if (j) pastedJson = j.value;
   }
 

@@ -3,8 +3,8 @@ export function buildAgentPrompt({
   plataformaNombre = '',
   programa = '',
   dataPath = '',
-  snapshot = null,
-  includeSnapshot = false
+  agentOpensBrowser = true,
+  offerSkills = true
 }) {
   const urlLine = plataformaUrl
     ? `- URL de mi plataforma estudiantil: ${plataformaUrl}`
@@ -16,22 +16,42 @@ export function buildAgentPrompt({
     ? `- Carrera, curso o programa: ${programa}`
     : '- Carrera, curso o programa: [detectalo de la plataforma]';
 
-  const deliveryInstruction = dataPath
-    ? `Cuando termines, guarda el JSON resultante directamente en este archivo local de mi equipo (o entregamelo en un bloque JSON para importarlo en AulaHub):\n  ${dataPath}`
-    : 'Cuando termines, entregame el JSON completo en un solo bloque de codigo para copiarlo y pegarlo en AulaHub (o descargarlo como datos.json).';
+  const accessBlock = agentOpensBrowser
+    ? `Flujo de acceso en tu navegador (importante):
+1. Abre la URL de la plataforma usando tu propia herramienta de navegador (navegador integrado, Playwright o Chrome DevTools) para que la sesion autenticada quede abierta y accesible para ti sin expirar en otra ventana aislada.
+2. Detente en la pantalla de inicio de sesion y pideme que ingrese mi usuario y contrasena directamente en esa ventana del navegador, esperando mi confirmacion antes de continuar.
+3. Nunca me pidas pegar mi contrasena en el chat ni guardes credenciales en archivos o skills.
+4. Una vez iniciada la sesion, recorre mis cursos, materias, modulos o guias, tareas o evidencias, estados, notas, fechas de cierre, fechas de envio, docentes, retroalimentacion y enlaces directos de cada tarea.`
+    : `Instrucciones de acceso y privacidad:
+1. Revisa la plataforma estudiantil usando la sesion indicada y sin pedirme ni guardar mi contrasena en archivos o respuestas.
+2. Extrae unicamente la estructura academica: materias o cursos, modulos o guias, tareas o evidencias, estados, calificaciones, fechas de cierre, fechas de envio, nombres de docentes, retroalimentacion y enlaces directos a cada tarea.`;
 
-  let prompt = `Actua como mi asistente academico y organiza toda mi informacion de la plataforma estudiantil en el formato JSON exacto de AulaHub.
+  const skillsBlock = offerSkills
+    ? `
+
+Creacion opcional de skills para futuras conversaciones:
+Antes de crear cualquier archivo de skill, preguntame explicitamente en esta conversacion si deseo crearlas o no, y crea solo las que apruebe.
+Propuesta de skills utiles (en la ruta estandar de tu entorno, por ejemplo .claude/skills/, .agents/skills/ o .gemini/config/skills/):
+1. "aulahub-sync": recuerda la URL de mi plataforma, la ruta de datos.json${dataPath ? ` (${dataPath})` : ''}, el esquema JSON de AulaHub y el paso a paso para volver a abrir el navegador y actualizar mis tarjetas cuando yo diga "actualiza mis tareas en AulaHub".
+2. "contexto-academico": guarda un resumen limpio y sin contrasenas de mi carrera, materias activas, escala de notas y prioridades para que nuestras futuras conversaciones ya tengan contexto desde el primer mensaje.`
+    : '';
+
+  const deliveryInstruction = dataPath
+    ? `Cuando termines de extraer la informacion:
+- Escribe el JSON resultante directamente en este archivo local de mi equipo (AulaHub lo detecta y recarga solo al instante):
+  ${dataPath}
+- Muestra ademas un breve resumen de cuantas materias, modulos y tarjetas cargaste.`
+    : 'Cuando termines, entregame el JSON completo en un solo bloque de codigo para pegarlo o importarlo en AulaHub, junto con un breve resumen de materias y tareas detectadas.';
+
+  return `Actua como mi asistente academico y organiza toda mi informacion de la plataforma estudiantil en el formato JSON exacto de AulaHub.
 
 Contexto:
 ${urlLine}
 ${nameLine}
 ${progLine}
 
-Instrucciones de acceso y privacidad:
-1. Si necesitas que inicie sesion en la plataforma, abre la pagina y avisame para que yo ingrese mi usuario y contrasena directamente en la ventana del navegador.
-2. Nunca pidas, guardes ni incluyas mi contrasena en archivos o respuestas.
-3. Extrae unicamente la estructura academica: materias o cursos, modulos, guias o cortes, tareas o evidencias, estados, calificaciones, fechas de cierre, fechas de envio, nombres de docentes, retroalimentacion y enlaces directos a cada tarea.
-4. No descargues ni incluyas material de estudio extenso, PDFs completos ni resúmenes largos; solo las tarjetas de seguimiento.
+${accessBlock}
+5. No descargues ni incluyas material de estudio extenso, PDFs completos ni resumenes largos; solo las tarjetas de seguimiento.${skillsBlock}
 
 Reglas del esquema JSON:
 - Devuelve un JSON valido UTF-8 con esta estructura exacta:
@@ -94,22 +114,4 @@ Valores validos:
 - Para "icono", usa una de estas claves: code, database, globe, book, calculator, palette, briefcase, terminal, flask, shield, cpu, graduation, chat, chart, wrench, layers.
 
 ${deliveryInstruction}`;
-
-  if (includeSnapshot && snapshot && snapshot.text) {
-    const linksText = Array.isArray(snapshot.links) && snapshot.links.length
-      ? '\n\nEnlaces visibles detectados:\n' + snapshot.links.slice(0, 60).map(l => `- ${l.text}: ${l.href}`).join('\n')
-      : '';
-
-    prompt += `
-
----
-Contenido capturado de mi sesion abierta en la plataforma:
-Titulo: ${snapshot.title || ''}
-URL: ${snapshot.url || ''}
-
-Texto visible:
-${snapshot.text}${linksText}`;
-  }
-
-  return prompt;
 }

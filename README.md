@@ -31,18 +31,18 @@
 - **Vista tipo Moodle en tema oscuro**: barra lateral colapsable de materias (`Ctrl+B`), modulos plegables con tarjetas de materias y anillo de progreso, columna de resumen por estados y lista de lo proximo por hacer.
 - **Todas las tarjetas son 100% editables**: edita el encabezado del curso, crea o modifica materias (nombre, codigo, color, icono o imagen), ajusta modulos y edita cada tarjeta de tarea (estado, nota, fechas, docente, nota personal, retroalimentacion y enlace directo).
 - **Recorrido de introduccion con agente IA**:
-  1. Introduce la URL de tu plataforma y abre el acceso directo para iniciar sesion.
-  2. En la app de escritorio `.exe`, captura de forma segura el texto visible de la pagina abierta (sin leer campos de contrasena).
-  3. Copia el prompt dinamico para tu agente IA (Claude Code, Antigravity, Cursor, Codex, ChatGPT o Gemini).
-  4. Pega el JSON o deja que tu agente local actualice `%APPDATA%\aulahub\datos.json` para recargar las tarjetas al instante.
+  1. Indica la URL de tu plataforma y elige si quieres que el agente abra su propio navegador y te proponga crear skills reutilizables.
+  2. Copia el prompt generado para tu agente IA (Antigravity, Claude Code, Cursor, Codex o Gemini).
+  3. El agente abre tu plataforma en su navegador, te pide iniciar sesion ahi con tu usuario y contrasena y te pregunta si deseas guardar skills utiles (`aulahub-sync` y `contexto-academico`).
+  4. Al terminar, actualiza `%APPDATA%\aulahub\datos.json` al instante (en `.exe`) o te entrega el JSON para pegarlo en AulaHub.
 - **Sin material de estudio**: enfocado exclusivamente en el seguimiento visual de materias, modulos, fechas y entregas.
-- **Privacidad total**: tu usuario y contrasena se ingresan solo en tu plataforma oficial y nunca se guardan ni se envian a servidores externos.
+- **Privacidad total**: tu usuario y contrasena se ingresan solo en la ventana del navegador al momento de iniciar sesion y nunca se guardan en archivos ni en skills.
 
 ## Como funciona en 3 pasos
 
-1. **Abre tu plataforma**: pulsa **Asistente IA**, escribe la direccion de tu campus e inicia sesion en tu cuenta oficial.
-2. **Copia el prompt**: AulaHub genera las instrucciones con el esquema exacto de tarjetas y, si usas el `.exe`, la ruta directa de `datos.json`.
-3. **Importa y edita**: carga el resultado en el tablero y ajusta cualquier tarjeta, color o fecha cuando quieras.
+1. **Configura y copia el prompt**: pulsa **Asistente IA**, escribe la URL de tu campus y copia el prompt listo para tu agente.
+2. **Inicia sesion con el agente**: el agente abre la plataforma en su navegador, te pide iniciar sesion alli para mantener la sesion activa y te pregunta si deseas crear skills para futuras conversaciones.
+3. **Recibe y edita tus tarjetas**: AulaHub carga tus materias, modulos y tareas en vivo desde `datos.json` o mediante importacion JSON.
 
 ## Instalar en Windows (.exe)
 
