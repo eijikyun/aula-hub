@@ -1,4 +1,4 @@
-name: Build, Sign and Release Windows
+name: Build and Release Windows
 
 on:
   push:
@@ -25,52 +25,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Windows installer (unsigned)
+      - name: Build Windows installer
         run: npm run build:exe
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-
-      - name: Upload unsigned installer artifact
-        id: upload-unsigned
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-windows-installer
-          path: release/AulaHub-Setup-*.exe
-          retention-days: 7
-
-      - name: Check SignPath configuration
-        id: signpath-check
-        shell: pwsh
-        env:
-          HAS_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
-          HAS_ORG: ${{ secrets.SIGNPATH_ORGANIZATION_ID != '' }}
-        run: |
-          $enabled = ($env:HAS_TOKEN -eq 'true') -and ($env:HAS_ORG -eq 'true')
-          "enabled=$($enabled.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-
-      - name: Sign installer with SignPath Foundation
-        if: steps.signpath-check.outputs.enabled == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'aula-hub' }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'installer' }}
-          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: '${{ github.workspace }}/signed-release'
 
       - name: Prepare final release files and checksums
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force "final-release" | Out-Null
-          $signed = Get-ChildItem -Path "signed-release" -Filter "*.exe" -ErrorAction SilentlyContinue
-          if ($signed) {
-            Copy-Item $signed.FullName -Destination "final-release" -Force
-          } else {
-            Copy-Item "release\AulaHub-Setup-*.exe" -Destination "final-release" -Force
-          }
+          Copy-Item "release\AulaHub-Setup-*.exe" -Destination "final-release" -Force
           $hashes = Get-ChildItem -Path "final-release" -Filter "*.exe" | ForEach-Object {
             $h = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$h  $($_.Name)"

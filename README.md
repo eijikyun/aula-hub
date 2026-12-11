@@ -5,7 +5,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-5cb85c?style=for-the-badge" alt="Licencia MIT" /></a>
   <a href="https://github.com/eijikyun/aula-hub/releases"><img src="https://img.shields.io/badge/Windows-.exe%20%2B%20Web-3584e4?style=for-the-badge" alt="Windows exe y Web" /></a>
-  <a href="CODE_SIGNING_POLICY.md"><img src="https://img.shields.io/badge/Firma-SignPath%20Foundation-640810?style=for-the-badge" alt="SignPath Foundation" /></a>
+  <a href="https://eijikyun.github.io/aula-hub/"><img src="https://img.shields.io/badge/Demo%20Web-GitHub%20Pages-39a900?style=for-the-badge" alt="Demo Web en GitHub Pages" /></a>
   <a href="https://github.com/eijikyun"><img src="https://img.shields.io/badge/by-Eijikyun-242424?style=for-the-badge&labelColor=1a1516" alt="by Eijikyun" /></a>
 </p>
 
@@ -15,11 +15,12 @@
 </p>
 
 <p align="center">
+  <a href="https://eijikyun.github.io/aula-hub/">Probar version web</a> ·
   <a href="#instalar-en-windows-exe">Instalar .exe</a> ·
   <a href="#como-funciona-en-3-pasos">Como funciona</a> ·
   <a href="#que-incluye">Que incluye</a> ·
   <a href="#ejecutar-en-modo-web-o-compilar">Ejecutar en web</a> ·
-  <a href="#firma-de-codigo-y-seguridad">Firma de codigo</a>
+  <a href="#seguridad-y-verificacion">Seguridad y SHA-256</a>
 </p>
 
 ---
@@ -63,9 +64,11 @@
 
 ## Instalar en Windows (.exe)
 
-1. Descarga `AulaHub-Setup-1.0.0.exe` desde la seccion [Releases](https://github.com/eijikyun/aula-hub/releases).
+1. Descarga `AulaHub-Setup-1.0.0.exe` y `SHA256SUMS.txt` desde la seccion [Releases](https://github.com/eijikyun/aula-hub/releases).
 2. Ejecuta el instalador y sigue el asistente (crea acceso directo en el Escritorio y en el Menu Inicio).
 3. En la aplicacion de escritorio, tus datos viven en `%APPDATA%\aulahub\datos.json`. Si un agente local modifica ese archivo, AulaHub actualiza el tablero en vivo.
+
+Si prefieres probar la interfaz sin instalar nada en Windows, puedes abrir directamente la version web en [eijikyun.github.io/aula-hub](https://eijikyun.github.io/aula-hub/) (con importacion y exportacion de JSON en tu navegador).
 
 ## Ejecutar en modo web o compilar
 
@@ -146,11 +149,17 @@ Estados de cada tarjeta (`estado`):
 
 </details>
 
-## Firma de codigo y seguridad
+## Seguridad y verificacion
 
-- Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-- Consulta la politica completa en [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
-- Si descargas una compilacion previa sin firmar y Windows muestra SmartScreen, abre **Mas informacion** y pulsa **Ejecutar de todas formas**.
+- **Aviso de Windows SmartScreen:** El instalador `.exe` todavia no cuenta con firma digital comercial (algo habitual en proyectos open source independientes recientes). Si Windows muestra *Windows protegio su PC*, abre **Mas informacion** y pulsa **Ejecutar de todas formas**.
+- **Verificacion SHA-256:** Cada version en [Releases](https://github.com/eijikyun/aula-hub/releases) incluye `SHA256SUMS.txt` para confirmar que el `.exe` coincide con la compilacion oficial. En PowerShell puedes comprobarlo asi:
+
+```powershell
+Get-FileHash .\AulaHub-Setup-1.0.0.exe -Algorithm SHA256
+```
+
+- **Alternativas sin SmartScreen:** Puedes usar la [version web en GitHub Pages](https://eijikyun.github.io/aula-hub/) directamente en tu navegador o compilar el instalador desde el codigo fuente con `npm install && npm run build:exe`.
+- **Privacidad local:** AulaHub no recopila telemetria ni guarda credenciales; el inicio de sesion ocurre directamente en el portal de tu institucion y los datos de tu tablero permanecen en tu equipo.
 
 ## Autor y licencia
 
